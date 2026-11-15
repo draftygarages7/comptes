@@ -1,0 +1,53 @@
+{
+ "name": "Comptes du foyer",
+ "short_name": "Comptes",
+ "description": "Les comptes du foyer : mois, dépenses annuelles et épargne. Données gardées sur le téléphone.",
+ "lang": "fr",
+ "start_url": "./",
+ "scope": "./",
+ "id": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#EDF1EB",
+ "theme_color": "#1D5A45",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "share_target": {
+  "action": "./recevoir",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "titre",
+   "text": "texte",
+   "files": [
+    {
+     "name": "fichier",
+     "accept": [
+      "text/plain",
+      ".txt",
+      "application/json",
+      ".json"
+     ]
+    }
+   ]
+  }
+ }
+}
