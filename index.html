@@ -809,7 +809,7 @@ A.startTemplate=()=>{const D=CUR_M;const L=(n)=>({id:uid(),nom:n,hist:[{de:D,v:0
   comptes:[{id:uid(),nom:"Livret A"}]};
   saveConfig(C);ui.tab="reglages";render();toast("Budget créé : renseignez vos montants")};
 
-const APP_VERSION="1.2";
+const APP_VERSION="1.3";
 /* ---------- partage par fichier ---------- */
 function fmtDate(t){const d=new Date(t);return d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 function hasUnsent(){const sent=LS.get("cf-lastsent",0);return sent>0&&store.lastEdit>sent}

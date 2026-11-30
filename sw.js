@@ -1,11 +1,12 @@
 /* Comptes du foyer : fonctionnement hors ligne et réception des fichiers partagés.
    Les comptes ne passent jamais par ce fichier : ils restent dans le stockage du téléphone. */
-const VERSION = "1.2";
+const VERSION = "1.3";
 const CACHE = "cf-app-" + VERSION;
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
+  // cache: "reload" : toujours prendre les fichiers neufs sur le serveur, jamais une copie gardée par le navigateur.
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))));
 });
 self.addEventListener("message", e => { if (e.data === "skipWaiting") self.skipWaiting(); });
 self.addEventListener("activate", e => {

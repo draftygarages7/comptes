@@ -24,7 +24,7 @@ Réglages › « Enregistrer une copie » : à garder en lieu sûr (par exemple 
 
 ## Mettre à jour l'application
 
-Remplacer les fichiers sur l'hébergement par la nouvelle version. À la prochaine ouverture, chaque téléphone affiche « Une nouvelle version est prête » › « Mettre à jour ». Les comptes sont conservés.
+Remplacer les fichiers sur l'hébergement par la nouvelle version. Si les fichiers ont été envoyés par Claude, GitHub Pages ne republie pas tout seul : modifier puis valider n'importe quel fichier depuis github.com (par exemple ce README) relance la publication. À la prochaine ouverture, chaque téléphone affiche « Une nouvelle version est prête » › « Mettre à jour ». Les comptes sont conservés.
 
 ---
 
@@ -40,4 +40,4 @@ Remplacer les fichiers sur l'hébergement par la nouvelle version. À la prochai
 - Fichier échangé (`.txt`, contenu JSON) : `{app:"comptes-du-foyer", format:2, appareil, exporte, docs, meta, tomb}`. Les copies de l'ancienne version claude.ai (`{config, annees, mois, depenses}`) sont acceptées.
 - Le format des données doit rester compatible d'une version à l'autre (ou être migré au démarrage).
 
-Version 1.2 — novembre 2026.
+Version 1.3 — novembre 2026.
