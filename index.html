@@ -69,10 +69,16 @@ main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px
 .today-chip{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 9px;border-radius:99px;margin-left:4px}
 
 .hero{background:var(--hero-bg);color:var(--hero-fg);border-radius:22px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:26px solid var(--hero-track);pointer-events:none}
+.hero::after{content:"";position:absolute;right:-50px;bottom:-70px;width:160px;height:160px;border-radius:50%;border:26px solid var(--hero-track);pointer-events:none}
 .hero-lbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--hero-muted)}
 .hero-num{font-family:var(--f-display);font-weight:800;font-size:44px;line-height:1;letter-spacing:-.035em}
 .hero-num.neg{color:#FFC2B5}
+.hero-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
+.hero-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hero-side{display:flex;flex-direction:column;gap:3px;background:var(--hero-track);border-radius:14px;padding:10px 12px;max-width:120px;position:relative;z-index:1}
+.hero-side span{font-size:11.5px;line-height:1.25;color:var(--hero-muted)}
+.hero-side b{font-size:17px;font-weight:700;white-space:nowrap}
+.hero-side b.neg{color:#FFC2B5}
 .hero-sub{font-size:13px;color:var(--hero-muted)}
 .hbar{height:8px;border-radius:99px;background:var(--hero-track);overflow:hidden;margin-top:10px}
 .hbar i{display:block;height:100%;background:var(--hero-fill);border-radius:99px}
@@ -432,14 +438,12 @@ function viewWelcome(){
 function viewMois(){
   const m=ui.month;const c=monthCalc(m);const md=S.mois[m]||{};
   const sub=m===CUR_M?'<span class="today-chip">Mois en cours</span>':`<button data-act="goToday" class="today-chip">Revenir à ${MOIS[NOW.getMonth()]}</button>`;
-  const spentPct=c.revProj>0?Math.min(100,c.depR/c.revProj*100):0;
-  const resteDep=Math.max(0,c.depProj-c.depR);
+  const reste=c.revR-c.depR;
   let h=unsentBanner()+periodBar(mLabel(m),sub,"prevM","nextM");
-  h+=`<section class="hero"><div class="hero-lbl">Projection fin de mois</div>
-  <div class="hero-num ${c.proj<0?"neg":""}">${eurS(c.proj)}</div>
-  <div class="hero-sub">Revenus ${eur(c.revProj)} − dépenses ${eur(c.depProj)}</div>
-  <div class="hbar" aria-hidden="true"><i style="width:${spentPct.toFixed(1)}%"></i></div>
-  <div class="hero-grid"><div><span>Reçu</span><b>${eur(c.revR)}</b></div><div><span>Déjà payé</span><b>${eur(c.depR)}</b></div><div><span>Reste à payer</span><b>${eur(resteDep)}</b></div></div></section>`;
+  h+=`<section class="hero"><div class="hero-top"><div class="hero-main"><div class="hero-lbl">Reste ce mois</div>
+  <div class="hero-num ${reste<0?"neg":""}">${eur(reste)}</div>
+  <div class="hero-sub">Reçu ${eur(c.revR)} − payé ${eur(c.depR)}</div></div>
+  <div class="hero-side"><span>Fin de mois prévue</span><b class="${c.proj<0?"neg":""}">${eurS(c.proj)}</b></div></div></section>`;
   for(const G of c.groups){
     const g=G.g;const closed=ui.closed[g.id];const isRev=g.type==="revenu";const courant=g.type==="courant";
     let meta;
@@ -792,7 +796,7 @@ A.startTemplate=()=>{const D=CUR_M;const L=(n)=>({id:uid(),nom:n,hist:[{de:D,v:0
   comptes:[{id:uid(),nom:"Livret A"}]};
   saveConfig(C);ui.tab="reglages";render();toast("Budget créé : renseignez vos montants")};
 
-const APP_VERSION="1.0";
+const APP_VERSION="1.1";
 /* ---------- partage par fichier ---------- */
 function fmtDate(t){const d=new Date(t);return d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 function hasUnsent(){const sent=LS.get("cf-lastsent",0);return sent>0&&store.lastEdit>sent}

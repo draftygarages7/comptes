@@ -1,6 +1,6 @@
 /* Comptes du foyer : fonctionnement hors ligne et réception des fichiers partagés.
    Les comptes ne passent jamais par ce fichier : ils restent dans le stockage du téléphone. */
-const VERSION = "1.0";
+const VERSION = "1.1";
 const CACHE = "cf-app-" + VERSION;
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 

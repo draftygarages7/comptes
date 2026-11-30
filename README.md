@@ -40,4 +40,4 @@ Remplacer les fichiers sur l'hébergement par la nouvelle version. À la prochai
 - Fichier échangé (`.txt`, contenu JSON) : `{app:"comptes-du-foyer", format:2, appareil, exporte, docs, meta, tomb}`. Les copies de l'ancienne version claude.ai (`{config, annees, mois, depenses}`) sont acceptées.
 - Le format des données doit rester compatible d'une version à l'autre (ou être migré au démarrage).
 
-Version 1.0 — octobre 2026.
+Version 1.1 — novembre 2026.
