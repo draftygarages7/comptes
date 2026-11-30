@@ -128,6 +128,8 @@ button.stat{text-align:left}
 .stat .edit{font-size:12px;color:var(--accent);font-weight:600}
 
 .sec-title{font-family:var(--f-display);font-weight:700;font-size:15px;color:var(--muted);margin:8px 2px -4px;letter-spacing:.01em}
+.sec-split{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sec-split b{color:var(--ink);font-size:15px;white-space:nowrap}
 
 .env{display:flex;flex-direction:column;gap:8px;padding:14px 16px;width:100%;border-top:1px solid var(--line)}
 .env:first-child{border-top:0}
@@ -545,26 +547,29 @@ function viewEnv(){
   return h;
 }
 function viewEpargne(){
-  const y=ui.year;const ser=savingsSeries(y);const comptes=cfg().comptes;
+  const y=ui.year;const ser=savingsSeries(y);const all=cfg().comptes;
   const sub=y===CUR_Y?'<span class="today-chip">Année en cours</span>':`<button data-act="goTodayY" class="today-chip">Revenir à ${CUR_Y}</button>`;
   let h=periodBar(String(y),sub,"prevY","nextY");
-  const tot=Array(12).fill(null);
-  for(let i=0;i<12;i++){let any=false,t=0;for(const a of comptes){const v=ser[a.id][i];if(v!=null){any=true;t+=v}}tot[i]=any?t:null}
-  let lastI=-1;for(let i=11;i>=0;i--)if(tot[i]!=null){lastI=i;break}
-  const firstI=tot.findIndex(v=>v!=null);
+  const totOf=list=>{const t=Array(12).fill(null);for(let i=0;i<12;i++){let any=false,v0=0;for(const a of list){const v=ser[a.id][i];if(v!=null){any=true;v0+=v}}t[i]=any?v0:null}return t};
+  const lastOf=t=>{for(let i=11;i>=0;i--)if(t[i]!=null)return i;return -1};
+  const mine=all.filter(a=>!a.pour);
+  const others=[...new Set(all.filter(a=>a.pour).map(a=>a.pour))].sort((a,b)=>a.localeCompare(b,"fr"));
+  const tot=totOf(mine);const lastI=lastOf(tot);const firstI=tot.findIndex(v=>v!=null);
   const total=lastI>=0?tot[lastI]:0;const evol=lastI>=0&&firstI>=0?tot[lastI]-tot[firstI]:0;
   let epY=0,nEp=0;for(let i=1;i<=12;i++){const v=num(S.mois[y+"-"+pad(i)]?.epargne);if(v!=null){epY+=v;nEp++}}
-  h+=`<section class="hero"><div class="hero-lbl">Épargne totale</div><div class="hero-num">${eur(total)}</div><div class="hero-sub">${lastI>=0?`Soldes à fin ${MOIS[lastI]}`:"Aucun solde saisi pour l'instant"}</div>
+  h+=`<section class="hero"><div class="hero-lbl">Mon épargne</div><div class="hero-num">${eur(total)}</div><div class="hero-sub">${lastI>=0?`Soldes à fin ${MOIS[lastI]}`:"Aucun solde saisi pour l'instant"}${others.length?" · sans les comptes gérés pour d'autres":""}</div>
   <div class="hero-grid"><div><span>Évolution ${y}</span><b>${eurS(evol)}</b></div><div><span>Mis de côté</span><b>${eur(epY)}</b></div><div><span>Mois saisis</span><b>${nEp} / 12</b></div></div></section>`;
   h+=chartEpargne(tot);
-  h+=`<div class="sec-title">Comptes</div><section class="card">`;
-  for(const a of comptes){const s=ser[a.id];let li=-1;for(let i=11;i>=0;i--)if(s[i]!=null){li=i;break}
+  const row=a=>{const s2=ser[a.id];let li=-1;for(let i=11;i>=0;i--)if(s2[i]!=null){li=i;break}
     let ai=-1;for(let i=11;i>=0;i--)if(num(S.mois[y+"-"+pad(i+1)]?.soldes?.[a.id])!=null){ai=i;break}
-    const v=li>=0?s[li]:null;let pi=-1;for(let i=li-1;i>=0;i--)if(s[i]!=null){pi=i;break}
-    const d=pi>=0?v-s[pi]:null;
-    h+=`<button class="list-row" data-act="editBalances" data-a="${a.id}"><span class="lr-main"><b>${esc(a.nom)}</b><small>${ai>=0?`Solde à fin ${MOIS[ai]}`:li>=0?"Dernier solde connu":"Appuyez pour saisir les soldes"}</small></span><span class="lr-amt"><b>${v==null?"—":eur(v)}</b>${d!=null&&r2(d)!==0?`<small class="${d<0?"neg":"pos"}">${eurS(d)}</small>`:""}</span></button>`}
-  if(!comptes.length)h+=`<div class="empty-note">Aucun compte. Ajoutez-en dans Réglages.</div>`;
-  h+=`</section>`;
+    const v=li>=0?s2[li]:null;let pi=-1;for(let i=li-1;i>=0;i--)if(s2[i]!=null){pi=i;break}
+    const d=pi>=0?v-s2[pi]:null;
+    return `<button class="list-row" data-act="editBalances" data-a="${a.id}"><span class="lr-main"><b>${esc(a.nom)}</b><small>${ai>=0?`Solde à fin ${MOIS[ai]}`:li>=0?"Dernier solde connu":"Appuyez pour saisir les soldes"}</small></span><span class="lr-amt"><b>${v==null?"—":eur(v)}</b>${d!=null&&r2(d)!==0?`<small class="${d<0?"neg":"pos"}">${eurS(d)}</small>`:""}</span></button>`};
+  const group=(title,list)=>{const t=totOf(list);const li=lastOf(t);
+    return `<div class="sec-title sec-split"><span>${title}</span><b>${li>=0?eur(t[li]):""}</b></div><section class="card">${list.map(row).join("")||'<div class="empty-note">Aucun compte.</div>'}</section>`};
+  if(mine.length||!all.length)h+=group(others.length?"Mes comptes":"Comptes",mine);
+  for(const o of others)h+=group("Pour "+esc(o),all.filter(a=>a.pour===o));
+  if(!all.length)h+=`<div class="empty-note">Ajoutez vos comptes dans Réglages.</div>`;
   h+=`<div class="sec-title">Mis de côté chaque mois</div><section class="card">`;
   for(let i=1;i<=12;i++){const m=y+"-"+pad(i);if(m>CUR_M&&num(S.mois[m]?.epargne)==null)continue;const v=num(S.mois[m]?.epargne);
     h+=`<button class="list-row" data-act="editEpargne" data-m="${m}"><span class="lr-main"><b style="text-transform:capitalize">${MOIS[i-1]}</b></span><span class="lr-amt"><b class="${v==null?"pending":""}" style="${v==null?"color:var(--muted);font-weight:500":""}">${v==null?"Saisir":eur(v)}</b></span></button>`}
@@ -573,7 +578,7 @@ function viewEpargne(){
 }
 function chartEpargne(tot){
   const W=320,H=140,T=18,Bm=20,L=4,R=4;const max=Math.max(...tot.map(v=>v||0),1);
-  const bw=(W-L-R)/12;let s=`<section class="card chart"><h3>Épargne totale, fin de mois</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Épargne totale par mois">`;
+  const bw=(W-L-R)/12;let s=`<section class="card chart"><h3>Mon épargne, fin de mois</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mon épargne par mois">`;
   s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${H-Bm}" y2="${H-Bm}"/>`;
   let lastI=-1;tot.forEach((v,i)=>{if(v!=null)lastI=i});
   tot.forEach((v,i)=>{const x=L+i*bw+bw*.18,w=bw*.64;
@@ -606,7 +611,7 @@ function viewReglages(){
   h+=`<section class="card prose"><p><b>Préparer ${y+1}</b></p><p style="color:var(--muted);font-size:13.5px">Crée les budgets ${y+1} en appliquant la hausse prévue de chaque enveloppe, et reporte ce qui reste sur le compte de provisions (${eur(yearCalc(y).compte)}).</p>
     <div class="btns">${nextExists?`<span class="pill muted">Budgets ${y+1} déjà créés</span>`:`<button class="btn primary" data-act="prepareNext">Préparer ${y+1}</button>`}</div></section>`;
   h+=`<div class="sec-title">Comptes d'épargne</div><section class="card">`;
-  for(const a of C.comptes)h+=`<button class="set-row" data-act="editAccount" data-a="${a.id}"><span class="sr-main"><b>${esc(a.nom)}</b></span>${ICON.right}</button>`;
+  for(const a of C.comptes)h+=`<button class="set-row" data-act="editAccount" data-a="${a.id}"><span class="sr-main"><b>${esc(a.nom)}</b><small>${a.pour?"Pour "+esc(a.pour)+" · hors de mon épargne":"Mon épargne"}</small></span>${ICON.right}</button>`;
   h+=`<button class="add-row" data-act="addAccount">${ICON.plus}Ajouter un compte</button></section>`;
   h+=`<div class="sec-title">Sauvegarde</div><section class="card prose"><p style="color:var(--muted);font-size:13.5px">Les comptes n'existent que sur ce téléphone. Gardez régulièrement une copie (dans vos fichiers, sur Drive ou par mail) : elle permet de tout récupérer en cas de perte ou de changement de téléphone.</p><p style="font-size:13px;color:var(--muted)">Dernière copie : ${LS.get("cf-lastcopy",0)?fmtDate(LS.get("cf-lastcopy",0)):"jamais"}</p><div class="btns"><button class="btn" data-act="saveCopy">Enregistrer une copie</button><button class="btn" data-act="restoreFile">Restaurer une copie</button></div></section>`;
   h+=`<p style="text-align:center;color:var(--muted);font-size:12.5px;margin:4px 0 0">Comptes du foyer · version ${APP_VERSION}${updateReady?' · <button data-act="applyUpdate" style="color:var(--accent);font-weight:700">mettre à jour</button>':""}</p>`;
@@ -670,7 +675,7 @@ A.epClear=()=>{if(!guard())return;upsert("mois/"+ui.sheet.m,{epargne:null});clos
 
 A.editBalances=d=>{const a=cfg().comptes.find(x=>x.id===d.a);if(!a)return;const y=ui.year;
   let rows="";for(let i=1;i<=12;i++){const m=y+"-"+pad(i);const v=num(S.mois[m]?.soldes?.[a.id]);rows+=`<div class="edit-line" style="grid-template-columns:1fr 150px"><span style="text-transform:capitalize;font-weight:600">${MOIS[i-1]}</span><input class="inp" id="bal-${i}" inputmode="decimal" placeholder="—" value="${esc(amtStr(v))}" data-m="${m}"></div>`}
-  openSheet(`<h3>${esc(a.nom)}</h3><div class="sub">Solde en fin de mois, ${y}. Laissez vide si inconnu.</div><div style="display:flex;flex-direction:column;gap:8px">${rows}</div><div class="btns"><button class="btn primary" data-act="balSave">Enregistrer</button></div>`,{type:"bal",a:a.id})};
+  openSheet(`<h3>${esc(a.nom)}</h3><div class="sub">Solde en fin de mois, ${y}. Laissez vide si inconnu.</div><div class="chips"><button class="chip" data-act="editAccount" data-a="${a.id}">${a.pour?"Pour "+esc(a.pour):"Compté dans mon épargne"} · modifier</button></div><div style="display:flex;flex-direction:column;gap:8px">${rows}</div><div class="btns"><button class="btn primary" data-act="balSave">Enregistrer</button></div>`,{type:"bal",a:a.id})};
 A.balSave=async()=>{if(!guard())return;const a=ui.sheet.a;const writes=[];
   for(const el of root.querySelectorAll("input[data-m]")){const v=parseAmt(el.value);if(v!=null&&isNaN(v)){toast("Montant invalide en "+mLabel(el.dataset.m));el.focus();return}
     const old=num(S.mois[el.dataset.m]?.soldes?.[a]);if((v??null)!==(old??null))writes.push([el.dataset.m,v])}
@@ -783,10 +788,18 @@ A.prepareNext=()=>{if(!guard())return;const y=ui.year;const c=yearCalc(y);const 
   setDoc("annees/"+(y+1),{budgets:b,report:r2(c.compte)});toast(`Budgets ${y+1} créés`)};
 
 /* réglages : comptes */
-A.editAccount=d=>{const a=d.a?cfg().comptes.find(x=>x.id===d.a):null;
-  openSheet(`<h3>${a?"Modifier le compte":"Nouveau compte"}</h3><div class="field"><label for="a-nom">Nom</label><input class="inp" id="a-nom" value="${esc(a?a.nom:"")}" placeholder="ex. Livret A"></div><div class="btns">${a?confirmBtn("accDelete","Supprimer",'data-label="Supprimer"'):""}<button class="btn primary" data-act="accSave">Enregistrer</button></div>`,{type:"acc",a:a?a.id:null},a?null:"#a-nom")};
+A.editAccount=d=>{const a=d.a?cfg().comptes.find(x=>x.id===d.a):null;const pour=a&&a.pour?a.pour:"";
+  const names=[...new Set(cfg().comptes.filter(x=>x.pour).map(x=>x.pour))];
+  openSheet(`<h3>${a?"Modifier le compte":"Nouveau compte"}</h3><div class="field"><label for="a-nom">Nom</label><input class="inp" id="a-nom" value="${esc(a?a.nom:"")}" placeholder="ex. Livret A"></div>
+   <div class="field"><span class="flabel">Ce compte est</span><div class="seg" role="group" aria-label="À qui appartient ce compte"><button class="${pour?"":"on"}" data-act="pickOwner" data-v="moi" aria-pressed="${!pour}">Mon épargne</button><button class="${pour?"on":""}" data-act="pickOwner" data-v="autre" aria-pressed="${!!pour}">Pour quelqu'un d'autre</button></div></div>
+   <div class="field" id="a-pour-wrap" ${pour?"":"hidden"}><label for="a-pour">Pour qui ?</label><input class="inp" id="a-pour" value="${esc(pour)}" placeholder="ex. Andy">${names.length?`<div class="chips">${names.map(n=>`<button class="chip" data-act="pickPour" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>`:""}<p class="sub" style="margin:0">Ce compte reste visible dans Épargne, avec son propre total, mais n'entre pas dans le vôtre.</p></div>
+   <div class="btns">${a?confirmBtn("accDelete","Supprimer",'data-label="Supprimer"'):""}<button class="btn primary" data-act="accSave">Enregistrer</button></div>`,{type:"acc",a:a?a.id:null,kind:pour?"autre":"moi"},a?null:"#a-nom")};
+A.pickOwner=(d,el)=>{ui.sheet.kind=d.v;el.parentNode.querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b===el);b.setAttribute("aria-pressed",b===el)});const w=$("#a-pour-wrap",root);w.hidden=d.v!=="autre";if(d.v==="autre")$("#a-pour",root).focus()};
+A.pickPour=d=>{$("#a-pour",root).value=d.v};
 A.addAccount=()=>{if(!guard())return;A.editAccount({})};
-A.accSave=()=>{if(!guard())return;const nom=val("a-nom").trim();if(!nom){toast("Donnez un nom au compte");return}const C=clone(cfg());const a=ui.sheet.a&&C.comptes.find(x=>x.id===ui.sheet.a);if(a)a.nom=nom;else C.comptes.push({id:uid(),nom});saveConfig(C);closeSheet()};
+A.accSave=()=>{if(!guard())return;const nom=val("a-nom").trim();if(!nom){toast("Donnez un nom au compte");return}
+  const pour=ui.sheet.kind==="autre"?val("a-pour").trim():"";if(ui.sheet.kind==="autre"&&!pour){toast("Indiquez pour qui est ce compte");return}
+  const C=clone(cfg());let a=ui.sheet.a&&C.comptes.find(x=>x.id===ui.sheet.a);if(!a){a={id:uid()};C.comptes.push(a)}a.nom=nom;if(pour)a.pour=pour;else delete a.pour;saveConfig(C);closeSheet()};
 A.accDelete=()=>{if(!guard())return;const C=clone(cfg());C.comptes=C.comptes.filter(x=>x.id!==ui.sheet.a);saveConfig(C);closeSheet()};
 
 /* modèle de départ */
@@ -796,7 +809,7 @@ A.startTemplate=()=>{const D=CUR_M;const L=(n)=>({id:uid(),nom:n,hist:[{de:D,v:0
   comptes:[{id:uid(),nom:"Livret A"}]};
   saveConfig(C);ui.tab="reglages";render();toast("Budget créé : renseignez vos montants")};
 
-const APP_VERSION="1.1";
+const APP_VERSION="1.2";
 /* ---------- partage par fichier ---------- */
 function fmtDate(t){const d=new Date(t);return d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 function hasUnsent(){const sent=LS.get("cf-lastsent",0);return sent>0&&store.lastEdit>sent}

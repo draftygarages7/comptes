@@ -34,10 +34,10 @@ Remplacer les fichiers sur l'hébergement par la nouvelle version. À la prochai
 - `sw.js` : service worker (hors ligne, réception des fichiers partagés via `POST ./recevoir`, cible déclarée dans `manifest.webmanifest` › `share_target`).
 - **À chaque nouvelle version** : augmenter `VERSION` dans `sw.js` **et** `APP_VERSION` dans `index.html`. Sans changement de `sw.js`, les téléphones gardent l'ancienne version en cache.
 - Données : `localStorage["comptes-foyer-v2"]` = `{docs, meta, tomb, lastEdit}`.
-  - `docs` : `foyer/config` (structure : groupes, lignes avec historique de montants `hist`, enveloppes, comptes), `annees/AAAA` (budgets `env.ligne`, report), `mois/AAAA-MM` (reel, prevu, soldes, epargne), `depenses/<id>` (type dep|remb, env, ligne, montant, date, annee, note).
+  - `docs` : `foyer/config` (structure : groupes, lignes avec historique de montants `hist`, enveloppes, comptes — un compte avec `pour` est géré pour quelqu'un d'autre et n'entre pas dans « Mon épargne »), `annees/AAAA` (budgets `env.ligne`, report), `mois/AAAA-MM` (reel, prevu, soldes, epargne), `depenses/<id>` (type dep|remb, env, ligne, montant, date, annee, note).
   - `meta[chemin][champ]` : horodatage de dernière modification de chaque champ (clé = chemin JSON du champ). `tomb[chemin]` : date de suppression.
   - Fusion (`PhoneStore.merge`) : champ par champ, le plus récent gagne ; un document supprimé reste supprimé sauf modification postérieure.
 - Fichier échangé (`.txt`, contenu JSON) : `{app:"comptes-du-foyer", format:2, appareil, exporte, docs, meta, tomb}`. Les copies de l'ancienne version claude.ai (`{config, annees, mois, depenses}`) sont acceptées.
 - Le format des données doit rester compatible d'une version à l'autre (ou être migré au démarrage).
 
-Version 1.1 — novembre 2026.
+Version 1.2 — novembre 2026.
